@@ -1,0 +1,21 @@
+Type: ShinyApp
+Title: DeGIR Quality Registry Explorer
+Version: 0.1.0
+Description: Interactive dashboard for exploring interventional radiology
+    quality registry data (DeGIR). Uses synthetic data only (GDPR compliant).
+Authors@R: person("Thejus", "Mahajan", role = c("aut", "cre"))
+Depends:
+    shiny,
+    bslib,
+    bsicons,
+    plotly,
+    DT,
+    dplyr,
+    tidyr,
+    stringr,
+    forcats,
+    lubridate,
+    scales,
+    readr,
+    shinycssloaders,
+    htmltools

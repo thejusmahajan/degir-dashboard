@@ -1,0 +1,44 @@
+/* custom.css — Minor overrides for DeGIR Dashboard */
+
+/* Value box text alignment */
+.bslib-value-box .value-box-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+/* Card spacing */
+.card {
+  margin-bottom: 1rem;
+}
+
+/* Sidebar filter spacing */
+.sidebar .form-group {
+  margin-bottom: 0.75rem;
+}
+
+/* DT table styling */
+.dataTables_wrapper {
+  font-size: 0.9rem;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid #ecf0f1;
+}
+
+/* Plotly charts — remove excess padding */
+.plotly .main-svg {
+  overflow: visible;
+}
+
+/* Alert banner in About tab */
+.alert-warning {
+  border-left: 4px solid #f39c12;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .bslib-value-box .value-box-value {
+    font-size: 1.4rem;
+  }
+}
