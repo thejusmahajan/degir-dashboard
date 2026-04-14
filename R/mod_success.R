@@ -44,9 +44,12 @@ mod_success_ui <- function(id, lang = "de") {
 mod_success_server <- function(id, filtered_data, clinic_choices, global_clinic = NULL, lang) {
   shiny::moduleServer(id, function(input, output, session) {
 
-    # Populate clinic choices on startup
-    shiny::updateSelectInput(session, "bench_clinic",
-                             choices = clinic_choices, selected = clinic_choices[1])
+    # Populate clinic choices when UI is rendered (depends on lang)
+    shiny::observe({
+      shiny::req(lang())
+      shiny::updateSelectInput(session, "bench_clinic",
+                               choices = clinic_choices, selected = clinic_choices[1])
+    })
 
     # Sync from global sidebar only when a specific clinic is selected
     if (!is.null(global_clinic)) {
