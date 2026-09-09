@@ -31,8 +31,8 @@ method exactly:
 
 | step | what it does |
 |---|---|
-| **Column selection** | Keeps 32 analysis columns. Every direct identifier is dropped at this point — the file contains no names, no patient or case IDs, no dates of birth, no insurance numbers, no addresses and no free-text fields. |
-| **Clinic pseudonymisation** | Real clinic identifiers are replaced with `Klinik_01` … `Klinik_15` (the fifteen highest-volume sites) and `Klinik_Ref_A` … `Klinik_Ref_E` (all remaining sites, collapsed into five buckets). The mapping is not saved and is not reconstructible from this repository. |
+| **Column selection** | Keeps 30 analysis columns (32 are requested; two are absent from the extract). Every direct identifier is dropped at this point — the file contains no names, no patient or case IDs, no dates of birth, no insurance numbers, no addresses and no free-text fields. |
+| **Clinic pseudonymisation** | Real clinic identifiers are replaced with `Klinik_01` … `Klinik_15` and `Klinik_Ref_A` … `Klinik_Ref_E`, the latter collapsing many sites into five buckets. The mapping is not saved and is not reconstructible from this repository. The script intends the numbered labels to be the fifteen highest-volume sites; in the shipped file they are not — see *A bug in this script* below. |
 | **Bootstrap resampling** | 10,000 rows drawn with replacement, so row counts and per-clinic volumes no longer correspond to the real ones. |
 | **Numeric perturbation** | Radiation dose columns (`CTDI`, `DFP`, `DLP`, `DLZ`) get Gaussian noise at 15 % of each column's standard deviation, clipped at zero. |
 | **Date jitter** | Treatment dates are shifted by a random −30 to +30 days, and the treatment-month column is recomputed from the shifted date. |
@@ -48,8 +48,50 @@ method exactly:
 - Per-clinic rates shown in the app are **approximate and perturbed**. They are adequate to
   demonstrate the interface; they are not valid for any statement about any real clinic, and
   nothing in this app should be read as a quality judgement about a real site.
-- The pseudonymous clinic labels are ordered by volume. That ordering is itself a (weak) piece of
-  information about the real registry, and is the main reason the per-clinic figures are perturbed.
+- The pseudonymous clinic labels carry no recoverable meaning — see the bug below. Nineteen labels
+  appear in the shipped file, and the numbered ones hold between 2 and 63 rows each while the five
+  `Klinik_Ref_*` buckets hold about 95 % of the data. Per-clinic panels for the numbered labels are
+  therefore drawn on very small samples, and are there to exercise the interface, not to say
+  anything.
+
+### A bug in this script
+
+While preparing this README the shipped data was loaded and checked against what the script claims
+to do. It does not match. The five `Klinik_Ref_*` buckets hold 95 % of the rows, `Klinik_01` — which
+should be the largest site — holds 21, and `Klinik_02` is absent altogether.
+
+The cause is this line, as originally written:
+
+```r
+df$customer_number <- full_map[df$customer_number]
+```
+
+`full_map` is a named character vector, and `customer_number` arrives as a factor. Indexing a named
+vector with a factor makes R use the factor's **integer level codes**, not its labels — so clinics
+are relabelled in alphabetical order of their identifier rather than by volume. Reproduced on a toy
+registry, the 500-row clinic is labelled `Klinik_05` and a 3-row clinic becomes `Klinik_01`.
+
+The fix is `as.character()`, and the line now reads:
+
+```r
+df$customer_number <- full_map[as.character(df$customer_number)]
+```
+
+The shipped `data/synthetic_rawdata.rds` was generated before this was found and still carries the
+scrambled mapping. It has not been regenerated, because doing so requires the real extract, which is
+not available here.
+
+**This bug does not weaken the privacy properties — it strengthens them.** Every site outside the
+numbered set is still collapsed into a bucket, every clinic identifier is still pseudonymous, and
+the numbered labels now correspond to an alphabetical accident rather than to a volume ranking, so
+they leak less than intended, not more. What it does affect is the demo: per-clinic views on the
+numbered labels are built on a handful of rows.
+
+It is left documented rather than quietly corrected because it is the third silent, non-crashing
+defect found in this body of work, and the pattern is the point: it raised no error, produced
+plausible-looking output, and was only caught by checking the result against what the code claimed.
+
+---
 
 If you are evaluating this repository as an employer: the honest one-line summary is
 *"a working dashboard running on a de-identified, perturbed extract of a real registry"*, and the

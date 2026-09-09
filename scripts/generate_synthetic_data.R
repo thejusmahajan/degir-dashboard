@@ -49,7 +49,12 @@ other_clinics <- setdiff(names(clinic_counts), top15)
 other_map <- setNames(paste0("Klinik_", sprintf("%02d", 15 + seq_along(other_clinics))), other_clinics)
 
 full_map <- c(clinic_map, other_map)
-df$customer_number <- full_map[df$customer_number]
+# NOTE (2026-09-09): as.character() here is load-bearing. If customer_number is a factor,
+# `full_map[df$customer_number]` indexes the named vector by the factor's INTEGER LEVEL CODES
+# rather than by its labels, so clinics are relabelled in alphabetical order instead of by
+# volume. The shipped data/synthetic_rawdata.rds was generated before this was noticed and
+# therefore carries the scrambled mapping - see README, 'A bug in this script'.
+df$customer_number <- full_map[as.character(df$customer_number)]
 
 # Collapse smaller clinics (keep top 15 individually, group rest into 5 buckets)
 bucket_size <- ceiling(length(other_clinics) / 5)
