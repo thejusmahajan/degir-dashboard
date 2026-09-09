@@ -10,7 +10,10 @@ library(stringr)
 set.seed(42)
 
 # --- Load real data ---
-real_path <- "/scratch/local1/bioinformatics_project/internship/project_2/radioDB_on_duty/RScripts/data/rawdata-2025.RDS"
+# Path to the real registry extract. Deliberately NOT hard-coded: the real data lives only in
+# the secure environment, and its location is not published here.
+real_path <- Sys.getenv("DEGIR_RAW_PATH", unset = "")
+if (!nzchar(real_path)) stop("Set DEGIR_RAW_PATH to the real extract before running this script.")
 stopifnot(file.exists(real_path))
 rawdata <- readRDS(real_path)
 cat("Real data dimensions:", nrow(rawdata), "x", ncol(rawdata), "\n")
