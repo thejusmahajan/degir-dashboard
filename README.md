@@ -1,7 +1,8 @@
 # DeGIR Quality Registry Explorer
 
 An interactive R Shiny dashboard for exploring quality-registry data from **DeGIR**
-(*Deutsches Register für Interventionelle Radiologie*), the German national quality registry
+(*Deutsche Gesellschaft für Interventionelle Radiologie und minimal-invasive Therapie*,
+in der Deutschen Röntgengesellschaft e.V.) — the German national quality registry
 for interventional radiology.
 
 **Live app:** https://thejusmahajan.shinyapps.io/degir-dashboard/
